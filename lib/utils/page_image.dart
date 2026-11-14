@@ -149,11 +149,19 @@ class _PageImageState extends State<PageImage> {
       return;
     }
     if (!widget.cropBorders) {
-      setState(() => _trim = PageTrim.none);
-      widget.onSizeResolved?.call(bitmap.size);
+      _trim = PageTrim.none;
+      _reportSizeAfterFrame(bitmap.size);
       return;
     }
     unawaited(_resolveTrim(bitmap, lease));
+  }
+
+  void _reportSizeAfterFrame(Size size) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.onSizeResolved?.call(size);
+      }
+    });
   }
 
   Future<void> _retry() async {
