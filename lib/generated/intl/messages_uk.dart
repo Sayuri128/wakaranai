@@ -745,8 +745,6 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("Завантаження, потім переклад"),
     "chapter_viewer_bottom_modal_settings_reading_mode_title":
         MessageLookupByLibrary.simpleMessage("Режим читання"),
-    "chapter_viewer_bottom_modal_settings_tap_controls":
-        MessageLookupByLibrary.simpleMessage("Керування дотиками"),
     "chapter_viewer_left_to_right_read_mode":
         MessageLookupByLibrary.simpleMessage("Зліва направо"),
     "chapter_viewer_next_chapter_button_title":
@@ -2202,6 +2200,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "reader_double_page_title": MessageLookupByLibrary.simpleMessage(
       "Дві сторінки в альбомній орієнтації",
     ),
+    "reader_eink_mode_subtitle": MessageLookupByLibrary.simpleMessage(
+      "Гортати сторінки миттєво, без анімацій",
+    ),
+    "reader_eink_mode_title": MessageLookupByLibrary.simpleMessage(
+      "Режим e-ink",
+    ),
     "reader_page_fit_height": MessageLookupByLibrary.simpleMessage(
       "За висотою",
     ),
@@ -2212,6 +2216,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "Масштаб сторінки",
     ),
     "reader_page_fit_width": MessageLookupByLibrary.simpleMessage("За шириною"),
+    "reader_tap_zones_subtitle": MessageLookupByLibrary.simpleMessage(
+      "Ліва й права третини екрана гортають назад і вперед, середина показує керування",
+    ),
+    "reader_tap_zones_title": MessageLookupByLibrary.simpleMessage(
+      "Гортати дотиком до країв",
+    ),
     "reader_volume_keys_invert_title": MessageLookupByLibrary.simpleMessage(
       "Інвертувати кнопки гучності",
     ),

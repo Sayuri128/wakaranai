@@ -13,6 +13,8 @@ class ReaderPreferences {
     this.cropBorders = false,
     this.doublePageSpread = false,
     this.incognito = false,
+    this.tapZones = false,
+    this.einkMode = false,
   });
 
   final bool volumeKeys;
@@ -22,6 +24,8 @@ class ReaderPreferences {
   final bool cropBorders;
   final bool doublePageSpread;
   final bool incognito;
+  final bool tapZones;
+  final bool einkMode;
 
   ReaderPreferences copyWith({
     bool? volumeKeys,
@@ -31,6 +35,8 @@ class ReaderPreferences {
     bool? cropBorders,
     bool? doublePageSpread,
     bool? incognito,
+    bool? tapZones,
+    bool? einkMode,
   }) {
     return ReaderPreferences(
       volumeKeys: volumeKeys ?? this.volumeKeys,
@@ -40,6 +46,8 @@ class ReaderPreferences {
       cropBorders: cropBorders ?? this.cropBorders,
       doublePageSpread: doublePageSpread ?? this.doublePageSpread,
       incognito: incognito ?? this.incognito,
+      tapZones: tapZones ?? this.tapZones,
+      einkMode: einkMode ?? this.einkMode,
     );
   }
 
@@ -52,7 +60,9 @@ class ReaderPreferences {
         other.background == background &&
         other.cropBorders == cropBorders &&
         other.doublePageSpread == doublePageSpread &&
-        other.incognito == incognito;
+        other.incognito == incognito &&
+        other.tapZones == tapZones &&
+        other.einkMode == einkMode;
   }
 
   @override
@@ -64,6 +74,8 @@ class ReaderPreferences {
         cropBorders,
         doublePageSpread,
         incognito,
+        tapZones,
+        einkMode,
       );
 }
 
@@ -75,6 +87,8 @@ class ReaderPreferencesStore {
   static const String cropBordersKey = 'READER_CROP_BORDERS';
   static const String doublePageSpreadKey = 'READER_DOUBLE_PAGE_SPREAD';
   static const String incognitoKey = 'INCOGNITO_MODE';
+  static const String tapZonesKey = 'READER_TAP_ZONES';
+  static const String einkModeKey = 'READER_EINK_MODE';
 
   SharedPreferences? _preferences;
 
@@ -82,10 +96,10 @@ class ReaderPreferencesStore {
     return _preferences ??= await SharedPreferences.getInstance();
   }
 
-  Future<ReaderPreferences> read() async {
+  Future<ReaderPreferences> read({bool einkDevice = false}) async {
     final SharedPreferences preferences = await _load();
     return ReaderPreferences(
-      volumeKeys: preferences.getBool(volumeKeysKey) ?? false,
+      volumeKeys: preferences.getBool(volumeKeysKey) ?? einkDevice,
       invertVolumeKeys: preferences.getBool(invertVolumeKeysKey) ?? false,
       pageFit: _byName(
         ReaderPageFit.values,
@@ -100,6 +114,8 @@ class ReaderPreferencesStore {
       cropBorders: preferences.getBool(cropBordersKey) ?? false,
       doublePageSpread: preferences.getBool(doublePageSpreadKey) ?? false,
       incognito: preferences.getBool(incognitoKey) ?? false,
+      tapZones: preferences.getBool(tapZonesKey) ?? einkDevice,
+      einkMode: preferences.getBool(einkModeKey) ?? einkDevice,
     );
   }
 
@@ -112,6 +128,8 @@ class ReaderPreferencesStore {
     await preferences.setBool(cropBordersKey, value.cropBorders);
     await preferences.setBool(doublePageSpreadKey, value.doublePageSpread);
     await preferences.setBool(incognitoKey, value.incognito);
+    await preferences.setBool(tapZonesKey, value.tapZones);
+    await preferences.setBool(einkModeKey, value.einkMode);
   }
 
   T _byName<T extends Enum>(List<T> values, String? name, T fallback) {

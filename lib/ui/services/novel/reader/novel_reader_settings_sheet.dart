@@ -50,7 +50,7 @@ class NovelReaderSettingsSheet extends StatelessWidget {
             ),
             BlocBuilder<ReaderPreferencesCubit, ReaderPreferences>(
               builder: (BuildContext context, ReaderPreferences value) =>
-                  _buildVolumeKeyRows(
+                  _buildPagingRows(
                 context.read<ReaderPreferencesCubit>(),
                 value,
               ),
@@ -137,13 +137,25 @@ class NovelReaderSettingsSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildVolumeKeyRows(
+  Widget _buildPagingRows(
     ReaderPreferencesCubit cubit,
     ReaderPreferences preferences,
   ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
+        const SizedBox(height: 10),
+        _SwitchRow(
+          label: S.current.reader_tap_zones_title,
+          value: preferences.tapZones,
+          onChanged: cubit.setTapZones,
+        ),
+        const SizedBox(height: 10),
+        _SwitchRow(
+          label: S.current.reader_eink_mode_title,
+          value: preferences.einkMode,
+          onChanged: cubit.setEinkMode,
+        ),
         const SizedBox(height: 10),
         _SwitchRow(
           label: S.current.reader_volume_keys_title,

@@ -727,8 +727,6 @@ class MessageLookup extends MessageLookupByLibrary {
         MessageLookupByLibrary.simpleMessage("Downloading, then translating"),
     "chapter_viewer_bottom_modal_settings_reading_mode_title":
         MessageLookupByLibrary.simpleMessage("Reading Mode"),
-    "chapter_viewer_bottom_modal_settings_tap_controls":
-        MessageLookupByLibrary.simpleMessage("Enable tap controls"),
     "chapter_viewer_left_to_right_read_mode":
         MessageLookupByLibrary.simpleMessage("Left to right"),
     "chapter_viewer_next_chapter_button_title":
@@ -2131,6 +2129,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "reader_double_page_title": MessageLookupByLibrary.simpleMessage(
       "Two pages in landscape",
     ),
+    "reader_eink_mode_subtitle": MessageLookupByLibrary.simpleMessage(
+      "Turn pages instantly, without animations",
+    ),
+    "reader_eink_mode_title": MessageLookupByLibrary.simpleMessage(
+      "E-ink mode",
+    ),
     "reader_page_fit_height": MessageLookupByLibrary.simpleMessage(
       "Fit height",
     ),
@@ -2139,6 +2143,12 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "reader_page_fit_title": MessageLookupByLibrary.simpleMessage("Page fit"),
     "reader_page_fit_width": MessageLookupByLibrary.simpleMessage("Fit width"),
+    "reader_tap_zones_subtitle": MessageLookupByLibrary.simpleMessage(
+      "The left and right thirds of the screen go back and forward; the middle shows the controls",
+    ),
+    "reader_tap_zones_title": MessageLookupByLibrary.simpleMessage(
+      "Tap the sides to turn pages",
+    ),
     "reader_volume_keys_invert_title": MessageLookupByLibrary.simpleMessage(
       "Invert volume keys",
     ),

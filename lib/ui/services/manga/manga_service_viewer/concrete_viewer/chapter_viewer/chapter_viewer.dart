@@ -24,6 +24,7 @@ import 'package:wakaranai/blocs/language_packs/language_packs_cubit.dart';
 import 'package:wakaranai/blocs/page_translation_settings/page_translation_settings_cubit.dart';
 import 'package:wakaranai/blocs/reader_preferences/reader_preferences_cubit.dart';
 import 'package:wakaranai/repositories/shared_pref/reader_preferences.dart';
+import 'package:wakaranai/services/device/reader_page_keys.dart';
 import 'package:wakaranai/services/device/volume_key_events.dart';
 import 'package:wakaranai/ui/services/cubits/chapter_view/reader_spreads.dart';
 import 'package:wakaranai/generated/l10n.dart';
@@ -126,6 +127,10 @@ class _ChapterViewerState extends State<ChapterViewer>
 
   StreamSubscription<ReaderPreferences>? _preferencesSubscription;
   StreamSubscription<VolumeKey>? _volumeKeySubscription;
+  late final ReaderPageKeys _pageKeys = ReaderPageKeys(
+    onKey: _onPageKey,
+    isActive: _acceptsPageKeys,
+  );
 
   bool _initialized = false;
 
@@ -181,6 +186,30 @@ class _ChapterViewerState extends State<ChapterViewer>
     });
     unawaited(VolumeKeyEvents.setIntercepting(_readerPreferences.volumeKeys));
     _volumeKeySubscription = VolumeKeyEvents.keys.listen(_onVolumeKey);
+    _pageKeys.attach();
+  }
+
+  bool _acceptsPageKeys() {
+    return mounted && (ModalRoute.of(context)?.isCurrent ?? true);
+  }
+
+  void _onPageKey(ReaderPageKey key) {
+    switch (key) {
+      case ReaderPageKey.next:
+        _turnPage(forward: true);
+      case ReaderPageKey.previous:
+        _turnPage(forward: false);
+      case ReaderPageKey.left:
+        _turnPage(forward: _isRightToLeft());
+      case ReaderPageKey.right:
+        _turnPage(forward: !_isRightToLeft());
+    }
+  }
+
+  bool _isRightToLeft() {
+    final ChapterViewState state = _chapterViewCubit.state;
+    return state is ChapterViewInitialized &&
+        state.mode == ChapterViewMode.rightToLeft;
   }
 
   void _onVolumeKey(VolumeKey key) {
@@ -194,16 +223,24 @@ class _ChapterViewerState extends State<ChapterViewer>
     if (state is! ChapterViewInitialized) {
       return;
     }
+    final bool instant = _readerPreferences.einkMode;
     if (state.mode == ChapterViewMode.webtoon) {
       final double distance = MediaQuery.sizeOf(context).height * 0.8;
       unawaited(_scrollOffsetController.animateScroll(
         offset: forward ? distance : -distance,
-        duration: const Duration(milliseconds: 250),
+        duration: instant
+            ? const Duration(milliseconds: 1)
+            : const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       ));
       return;
     }
     if (!_pageController.hasClients) {
+      return;
+    }
+    if (instant) {
+      final int current = (_pageController.page ?? 0).round();
+      _pageController.jumpToPage(forward ? current + 1 : max(0, current - 1));
       return;
     }
     if (forward) {
@@ -241,6 +278,7 @@ class _ChapterViewerState extends State<ChapterViewer>
   void dispose() {
     unawaited(WakelockPlus.disable());
     unawaited(VolumeKeyEvents.setIntercepting(false));
+    _pageKeys.detach();
     unawaited(_preferencesSubscription?.cancel());
     unawaited(_volumeKeySubscription?.cancel());
     _itemPositionsListener.itemPositions.removeListener(
@@ -343,7 +381,7 @@ class _ChapterViewerState extends State<ChapterViewer>
               _buildSelectionOverlay(),
               ReaderTapZones(
                 mode: state.mode,
-                controlsEnabled: state.controlsEnabled,
+                enabled: _readerPreferences.tapZones,
                 onForward: () => _turnPage(forward: true),
                 onBackward: () => _turnPage(forward: false),
               ),

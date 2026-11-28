@@ -59,10 +59,12 @@ class DeviceCapabilities {
 
   static Future<DeviceInfo?>? _device;
 
+  static Future<DeviceInfo?> device() => _device ??= _loadDevice();
+
   static Future<OnDeviceAiSupport> onDeviceAi({
     double minRamGb = OnDeviceAiSupport.defaultMinRamGb,
   }) async {
-    final DeviceInfo? device = await (_device ??= _loadDevice());
+    final DeviceInfo? device = await DeviceCapabilities.device();
     if (device == null) {
       return _unsupportedPlatform;
     }

@@ -1909,16 +1909,6 @@ class S {
     );
   }
 
-  /// `Enable tap controls`
-  String get chapter_viewer_bottom_modal_settings_tap_controls {
-    return Intl.message(
-      'Enable tap controls',
-      name: 'chapter_viewer_bottom_modal_settings_tap_controls',
-      desc: '',
-      args: [],
-    );
-  }
-
   /// `Right to left`
   String get chapter_viewer_right_to_left_read_mode {
     return Intl.message(
@@ -7447,6 +7437,46 @@ class S {
     return Intl.message(
       'Invert volume keys',
       name: 'reader_volume_keys_invert_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Tap the sides to turn pages`
+  String get reader_tap_zones_title {
+    return Intl.message(
+      'Tap the sides to turn pages',
+      name: 'reader_tap_zones_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The left and right thirds of the screen go back and forward; the middle shows the controls`
+  String get reader_tap_zones_subtitle {
+    return Intl.message(
+      'The left and right thirds of the screen go back and forward; the middle shows the controls',
+      name: 'reader_tap_zones_subtitle',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `E-ink mode`
+  String get reader_eink_mode_title {
+    return Intl.message(
+      'E-ink mode',
+      name: 'reader_eink_mode_title',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Turn pages instantly, without animations`
+  String get reader_eink_mode_subtitle {
+    return Intl.message(
+      'Turn pages instantly, without animations',
+      name: 'reader_eink_mode_subtitle',
       desc: '',
       args: [],
     );

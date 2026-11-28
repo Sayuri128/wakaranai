@@ -35,13 +35,11 @@ class BottomModalSettings extends StatefulWidget {
 }
 
 class _BottomModalSettingsState extends State<BottomModalSettings> {
-  late bool _enableTapControlsState;
   late ChapterViewMode _mode;
 
   @override
   void initState() {
     super.initState();
-    _enableTapControlsState = widget.state.controlsEnabled;
     _mode = widget.state.mode;
   }
 
@@ -85,16 +83,6 @@ class _BottomModalSettingsState extends State<BottomModalSettings> {
                     },
                   ),
               ],
-            ),
-            const SizedBox(height: 20),
-            _SwitchRow(
-              label:
-                  S.current.chapter_viewer_bottom_modal_settings_tap_controls,
-              value: _enableTapControlsState,
-              onChanged: (bool newValue) {
-                widget.chapterViewCubit.onSetControls(newValue);
-                setState(() => _enableTapControlsState = newValue);
-              },
             ),
             ..._buildDisplayRows(context),
             ..._buildTranslationRows(context),
@@ -161,6 +149,18 @@ class _BottomModalSettingsState extends State<BottomModalSettings> {
                   onChanged: cubit.setDoublePageSpread,
                 ),
               ],
+              const SizedBox(height: 10),
+              _SwitchRow(
+                label: S.current.reader_tap_zones_title,
+                value: preferences.tapZones,
+                onChanged: cubit.setTapZones,
+              ),
+              const SizedBox(height: 10),
+              _SwitchRow(
+                label: S.current.reader_eink_mode_title,
+                value: preferences.einkMode,
+                onChanged: cubit.setEinkMode,
+              ),
               const SizedBox(height: 10),
               _SwitchRow(
                 label: S.current.reader_volume_keys_title,

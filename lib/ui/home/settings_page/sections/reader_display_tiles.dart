@@ -58,6 +58,22 @@ class ReaderDisplayTiles extends StatelessWidget {
             ),
             _divider(),
             _switchTile(
+              icon: Icons.touch_app_rounded,
+              title: S.current.reader_tap_zones_title,
+              subtitle: S.current.reader_tap_zones_subtitle,
+              value: preferences.tapZones,
+              onChanged: cubit.setTapZones,
+            ),
+            _divider(),
+            _switchTile(
+              icon: Icons.chrome_reader_mode_rounded,
+              title: S.current.reader_eink_mode_title,
+              subtitle: S.current.reader_eink_mode_subtitle,
+              value: preferences.einkMode,
+              onChanged: cubit.setEinkMode,
+            ),
+            _divider(),
+            _switchTile(
               icon: Icons.volume_up_rounded,
               title: S.current.reader_volume_keys_title,
               value: preferences.volumeKeys,

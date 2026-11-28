@@ -18,10 +18,12 @@ import 'package:wakaranai/repositories/database/concerete_data_repository.dart';
 import 'package:wakaranai/repositories/database/download_repository.dart';
 import 'package:wakaranai/repositories/shared_pref/novel_reader_preferences.dart';
 import 'package:wakaranai/repositories/shared_pref/reader_preferences.dart';
+import 'package:wakaranai/services/device/reader_page_keys.dart';
 import 'package:wakaranai/services/device/volume_key_events.dart';
 import 'package:wakaranai/services/novels/novel_progress.dart';
 import 'package:wakaranai/ui/common/service_viewer/service_viewer_message.dart';
 import 'package:wakaranai/ui/services/manga/manga_service_viewer/concrete_viewer/chapter_viewer/reader_controls.dart';
+import 'package:wakaranai/ui/services/manga/manga_service_viewer/concrete_viewer/chapter_viewer/reader_horizontal_gestures.dart';
 import 'package:wakaranai/ui/services/novel/reader/novel_reader_controls.dart';
 import 'package:wakaranai/ui/services/novel/reader/novel_reader_cubit.dart';
 import 'package:wakaranai/ui/services/novel/reader/novel_reader_settings_sheet.dart';
@@ -70,6 +72,10 @@ class _NovelReaderState extends State<NovelReader> {
   StreamSubscription<ReaderPreferences>? _readerPreferencesSubscription;
   StreamSubscription<NovelReaderPreferences>? _novelPreferencesSubscription;
   StreamSubscription<VolumeKey>? _volumeKeySubscription;
+  late final ReaderPageKeys _pageKeys = ReaderPageKeys(
+    onKey: _onPageKey,
+    isActive: _acceptsPageKeys,
+  );
 
   late ReaderPreferences _readerPreferences;
   bool _controlsVisible = true;
@@ -142,6 +148,7 @@ class _NovelReaderState extends State<NovelReader> {
     });
     unawaited(VolumeKeyEvents.setIntercepting(_readerPreferences.volumeKeys));
     _volumeKeySubscription = VolumeKeyEvents.keys.listen(_onVolumeKey);
+    _pageKeys.attach();
 
     final NovelReaderPreferencesCubit novelPreferences =
         context.read<NovelReaderPreferencesCubit>();
@@ -170,6 +177,31 @@ class _NovelReaderState extends State<NovelReader> {
     _scrollByViewport(forward: forward);
   }
 
+  bool _acceptsPageKeys() {
+    return mounted && (ModalRoute.of(context)?.isCurrent ?? true);
+  }
+
+  void _onPageKey(ReaderPageKey key) {
+    final bool forward =
+        key == ReaderPageKey.next || key == ReaderPageKey.right;
+    _scrollByViewport(forward: forward);
+  }
+
+  void _onTextTap(TapUpDetails details, double width) {
+    if (_controlsVisible || !_readerPreferences.tapZones) {
+      _toggleControls();
+      return;
+    }
+    switch (readerTapSideAt(details.localPosition.dx, width)) {
+      case ReaderTapSide.start:
+        _scrollByViewport(forward: false);
+      case ReaderTapSide.end:
+        _scrollByViewport(forward: true);
+      case ReaderTapSide.middle:
+        _toggleControls();
+    }
+  }
+
   void _scrollByViewport({required bool forward}) {
     if (!_scrollController.hasClients) {
       return;
@@ -177,11 +209,16 @@ class _NovelReaderState extends State<NovelReader> {
     final ScrollPosition position = _scrollController.position;
     final double distance =
         position.viewportDimension * _volumeKeyViewportShare;
-    final double target = forward
-        ? position.pixels + distance
-        : position.pixels - distance;
+    final double target = (forward
+            ? position.pixels + distance
+            : position.pixels - distance)
+        .clamp(position.minScrollExtent, position.maxScrollExtent);
+    if (_readerPreferences.einkMode) {
+      _scrollController.jumpTo(target);
+      return;
+    }
     unawaited(_scrollController.animateTo(
-      target.clamp(position.minScrollExtent, position.maxScrollExtent),
+      target,
       duration: _volumeKeyScrollDuration,
       curve: Curves.easeOut,
     ));
@@ -191,6 +228,7 @@ class _NovelReaderState extends State<NovelReader> {
   void dispose() {
     unawaited(WakelockPlus.disable());
     unawaited(VolumeKeyEvents.setIntercepting(false));
+    _pageKeys.detach();
     unawaited(_readerPreferencesSubscription?.cancel());
     unawaited(_novelPreferencesSubscription?.cancel());
     unawaited(_volumeKeySubscription?.cancel());
@@ -323,13 +361,18 @@ class _NovelReaderState extends State<NovelReader> {
     return Stack(
       children: <Widget>[
         Positioned.fill(
-          child: GestureDetector(
-            behavior: HitTestBehavior.translucent,
-            onTap: _toggleControls,
-            child: NotificationListener<ScrollNotification>(
-              onNotification: _onScrollNotification,
-              child: _buildText(context, state, preferences, colors),
-            ),
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onTapUp: (TapUpDetails details) =>
+                    _onTextTap(details, constraints.maxWidth),
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: _onScrollNotification,
+                  child: _buildText(context, state, preferences, colors),
+                ),
+              );
+            },
           ),
         ),
         Positioned.fill(

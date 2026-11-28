@@ -223,7 +223,6 @@ class ChapterViewCubit extends Cubit<ChapterViewState> {
           concreteData: concreteData,
           totalPages: loaded.pageCount,
           controlsVisible: true,
-          controlsEnabled: false,
           mode:
               mode ??
               (settingsCubit.state is SettingsInitialized
@@ -395,12 +394,6 @@ class ChapterViewCubit extends Cubit<ChapterViewState> {
     }
 
     emit(stateInitialized.copyWith(currentPage: index));
-  }
-
-  void onSetControls(bool value) {
-    if (state is ChapterViewInitialized) {
-      emit((state as ChapterViewInitialized).copyWith(controlsEnabled: value));
-    }
   }
 
   void onChangeVisibility() {
